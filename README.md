@@ -1,5 +1,7 @@
 # SGT-TI
 
+[![CI](https://github.com/ManhicaIan/sgt-ti/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/ManhicaIan/sgt-ti/actions/workflows/ci.yml)
+
 Internal IT support ticketing system. Employees open tickets, free technicians pick them up, and the head of IT tracks progress and SLAs.
 
 SGT-TI (*Sistema de Gestão de Tickets de Apoio Informático*) replaces phone calls to the IT department with a ticket queue. Every request gets a number, a priority and an owner, so nothing is forgotten and any free technician can take the next ticket without waiting for the boss.
