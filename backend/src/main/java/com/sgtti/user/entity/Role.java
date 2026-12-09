@@ -1,4 +1,4 @@
-package com.sgtti.user;
+package com.sgtti.user.entity;
 
 
 public enum Role {
