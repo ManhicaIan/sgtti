@@ -1,5 +1,8 @@
-package com.sgtti.user;
+package com.sgtti.user.util;
 
+import com.sgtti.user.repository.UserRepository;
+import com.sgtti.user.entity.Role;
+import com.sgtti.user.entity.User;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
