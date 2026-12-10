@@ -9,6 +9,7 @@ public record LoginResponse(
         String type,
         Instant expiresAt,
         String name,
-        Role role
+        Role role,
+        boolean mustChangePassword
 ) {
 }

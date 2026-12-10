@@ -5,6 +5,7 @@ import com.sgtti.user.entity.Role;
 public record MeResponse(
         String username,
         String name,
-        Role role
+        Role role,
+        boolean mustChangePassword
 ) {
 }
