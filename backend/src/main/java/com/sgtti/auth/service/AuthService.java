@@ -2,6 +2,7 @@ package com.sgtti.auth.service;
 
 import java.time.LocalDate;
 
+import com.sgtti.auth.dto.ChangePasswordRequest;
 import com.sgtti.auth.dto.LoginRequest;
 import com.sgtti.auth.dto.LoginResponse;
 import com.sgtti.auth.dto.MeResponse;
@@ -11,6 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -43,17 +45,34 @@ public class AuthService {
 
         JwtService.IssuedToken issued = jwtService.generate(user.getUsername(), user.getRole());
 
-        return new LoginResponse(issued.value(), "Bearer", issued.expiresAt(), user.getName(), user.getRole());
+        return new LoginResponse(issued.value(), "Bearer", issued.expiresAt(), user.getName(), user.getRole(), user.isMustChangePassword());
     }
 
     public MeResponse me(Jwt jwt) {
-        User user = userRepository.findByUsernameIgnoreCase(jwt.getSubject())
-                .orElseThrow(this::invalidCredentials);
+        User user = userRepository.findByUsernameIgnoreCase(jwt.getSubject()).orElseThrow(this::invalidCredentials);
 
         if (!user.isActive() || isExpired(user)) {
             throw invalidCredentials();
         }
-        return new MeResponse(user.getUsername(), user.getName(), user.getRole());
+        return new MeResponse(user.getUsername(), user.getName(), user.getRole(), user.isMustChangePassword());
+    }
+
+    @Transactional
+    public void changePassword(Jwt jwt, ChangePasswordRequest request) {
+        User user = userRepository.findByUsernameIgnoreCase(jwt.getSubject()).orElseThrow(this::invalidCredentials);
+
+        if (!user.isActive() || isExpired(user)) {
+            throw invalidCredentials();
+        }
+        if (!passwordEncoder.matches(request.currentPassword(), user.getPasswordHash())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Current password is incorrect");
+        }
+        if (passwordEncoder.matches(request.newPassword(), user.getPasswordHash())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "New password must be different from the current one");
+        }
+
+        user.changePassword(passwordEncoder.encode(request.newPassword()));
+        userRepository.save(user);
     }
 
     private boolean isExpired(User user) {

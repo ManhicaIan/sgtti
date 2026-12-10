@@ -10,7 +10,7 @@ import java.time.LocalDate;
 @Setter
 @NoArgsConstructor
 @ToString(exclude = "passwordHash")
-@Table(name ="user_tb")
+@Table(name = "user_tb")
 public class User {
 
     @Id
@@ -24,6 +24,18 @@ public class User {
     @Enumerated(EnumType.STRING)
     private Role role;
     private boolean active = true;
+
+    @Column(name = "must_change_password", nullable = false)
+    private boolean mustChangePassword = true;
     private LocalDate validUntil;
 
+    public void resetPassword(String temporaryPasswordHash) {
+        this.passwordHash = temporaryPasswordHash;
+        this.mustChangePassword = true;
+    }
+
+    public void changePassword(String newPasswordHash) {
+        this.passwordHash = newPasswordHash;
+        this.mustChangePassword = false;
+    }
 }

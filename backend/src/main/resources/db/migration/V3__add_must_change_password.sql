@@ -1,0 +1,2 @@
+ALTER TABLE user_tb
+    ADD COLUMN must_change_password BOOLEAN NOT NULL DEFAULT FALSE;
