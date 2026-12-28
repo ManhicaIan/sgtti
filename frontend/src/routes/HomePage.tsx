@@ -1,0 +1,20 @@
+import { PageHeader } from "@/components/PageHeader";
+import { useAuth } from "@/modules/auth/auth-context";
+import { roleLabels } from "@/modules/auth/roles";
+
+export function HomePage() {
+  const { session } = useAuth();
+  if (!session) return null;
+
+  return (
+    <>
+      <PageHeader title="Início" subtitle={roleLabels[session.role]} />
+      <div className="p-8">
+        <p className="text-slate-700">Olá, {session.name}.</p>
+        <p className="mt-1 text-sm text-slate-500">
+          Os tickets chegam nas próximas versões.
+        </p>
+      </div>
+    </>
+  );
+}
