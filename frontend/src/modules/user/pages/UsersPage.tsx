@@ -22,6 +22,7 @@ import { ROLE_VALUES } from "../schemas";
 import { TemporaryPasswordDialog } from "../TemporaryPasswordDialog";
 import type { TemporaryPassword, User } from "../types";
 import { UserFormDialog } from "../UserFormDialog";
+import { normalizeText } from "@/lib/text";
 
 type StatusFilter = "ALL" | "ACTIVE" | "INACTIVE";
 
@@ -32,11 +33,7 @@ function formatDate(iso: string): string {
   return `${day}/${month}/${year}`;
 }
 
-const normalize = (text: string) =>
-  text
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase();
+
 
 function ActiveBadge({ active }: { active: boolean }) {
   return (
@@ -71,14 +68,15 @@ export function UsersPage() {
   const myUsername = meQuery.data?.username.toLowerCase();
 
   const users = usersQuery.data;
+  
   const filtered = useMemo(() => {
-    const query = normalize(search.trim());
+    const query = normalizeText(search.trim());
     return (users ?? []).filter((user) => {
       if (roleFilter !== "ALL" && user.role !== roleFilter) return false;
       if (statusFilter === "ACTIVE" && !user.active) return false;
       if (statusFilter === "INACTIVE" && user.active) return false;
       if (!query) return true;
-      return normalize(`${user.name} ${user.username} ${user.email ?? ""}`).includes(query);
+      return normalizeText(`${user.name} ${user.username} ${user.email ?? ""}`).includes(query);
     });
   }, [users, search, roleFilter, statusFilter]);
 

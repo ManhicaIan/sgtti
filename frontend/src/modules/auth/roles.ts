@@ -16,7 +16,10 @@ export interface MenuItem {
 const home: MenuItem = { label: "Início", to: "/", end: true };
 
 export const menuByRole: Record<Role, MenuItem[]> = {
-  COLLABORATOR: [home],
+  COLLABORATOR: [
+  { label: "Os meus tickets", to: "/tickets", end: true },
+  { label: "Novo ticket", to: "/tickets/new" },
+],
   TECHNICIAN: [home],
   IT_HEAD: [home],
   ADMIN: [home, { label: "Utilizadores", to: "/users" }],

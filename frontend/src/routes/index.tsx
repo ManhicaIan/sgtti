@@ -7,6 +7,9 @@ import { ForbiddenPage } from "./ForbiddenPage";
 import { HomePage } from "./HomePage";
 import { NotFoundPage } from "./NotFoundPage";
 import { ProtectedRoute } from "./ProtectedRoute";
+import { NewTicketPage } from "@/modules/ticket/pages/NewTicketPage";
+import { MyTicketsPage } from "@/modules/ticket/pages/MyTicketsPage";
+import { TicketDetailPage } from "@/modules/ticket/pages/TicketDeatilPage";
 
 export const router = createBrowserRouter([
   { path: "/login", element: <LoginPage /> },
@@ -18,6 +21,9 @@ export const router = createBrowserRouter([
         element: <AppLayout />,
         children: [
           { path: "/", element: <HomePage /> },
+          { path: "/tickets/new", element: <NewTicketPage /> },
+          { path: "/tickets", element: <MyTicketsPage /> },
+          { path: "/tickets/:id", element: <TicketDetailPage /> },
           {
             element: <ProtectedRoute allowedRoles={["ADMIN"]} />,
             children: [{ path: "/users", element: <UsersPage /> }],
