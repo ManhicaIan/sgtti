@@ -1,10 +1,14 @@
 import { PageHeader } from "@/components/PageHeader";
 import { useAuth } from "@/modules/auth/auth-context";
 import { roleLabels } from "@/modules/auth/roles";
+import { Navigate } from "react-router";
 
 export function HomePage() {
   const { session } = useAuth();
   if (!session) return null;
+  if (session.role === "COLLABORATOR") {
+    return <Navigate to="/tickets" replace />;
+  }
 
   return (
     <>

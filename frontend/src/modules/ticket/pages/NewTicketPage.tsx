@@ -7,13 +7,26 @@ import { Textarea } from "@/components/ui/textarea";
 import { FormField } from "@/components/FormField";
 import { NativeSelect } from "@/components/NativeSelect";
 import { PageHeader } from "@/components/PageHeader";
-import { CATEGORIES_KEY, createTicket, listCategories, MY_TICKETS_KEY } from "../api";
+import {
+  CATEGORIES_KEY,
+  createTicket,
+  listCategories,
+  MY_TICKETS_KEY,
+} from "../api";
 import { ticketErrorMessage } from "../errors";
 import { urgencyLabels } from "../labels";
-import { newTicketSchema, URGENCY_VALUES, type NewTicketForm } from "../schemas";
+import {
+  newTicketSchema,
+  URGENCY_VALUES,
+  type NewTicketForm,
+} from "../schemas";
+import { useNavigate } from "react-router";
 
 const tips = [
-  ["Seja específico", "Diga o que está a falhar e em que equipamento ou programa."],
+  [
+    "Seja específico",
+    "Diga o que está a falhar e em que equipamento ou programa.",
+  ],
   [
     "Escolha a urgência com critério",
     "«Crítica» é para serviços parados que afectam várias pessoas.",
@@ -26,6 +39,8 @@ const tips = [
 
 export function NewTicketPage() {
   const queryClient = useQueryClient();
+
+  const navigate = useNavigate();
 
   const categoriesQuery = useQuery({
     queryKey: CATEGORIES_KEY,
@@ -40,7 +55,12 @@ export function NewTicketPage() {
     formState: { errors },
   } = useForm<NewTicketForm>({
     resolver: zodResolver(newTicketSchema),
-    defaultValues: { title: "", description: "", categoryId: "", urgency: "MEDIUM" },
+    defaultValues: {
+      title: "",
+      description: "",
+      categoryId: "",
+      urgency: "MEDIUM",
+    },
   });
 
   const mutation = useMutation({
@@ -51,7 +71,8 @@ export function NewTicketPage() {
         categoryId: Number(values.categoryId),
         urgency: values.urgency,
       }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: MY_TICKETS_KEY }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: MY_TICKETS_KEY }),
   });
 
   function startAnother() {
@@ -73,10 +94,17 @@ export function NewTicketPage() {
               Ticket {mutation.data.code} criado
             </h2>
             <p className="text-sm text-slate-600">
-              O pedido já está na fila. Um técnico vai assumi-lo e será avisado quando houver
-              novidades.
+              O pedido já está na fila. Um técnico vai assumi-lo e será avisado
+              quando houver novidades.
             </p>
-            <Button onClick={startAnother}>Abrir outro ticket</Button>
+            <div className="flex gap-3">
+              <Button onClick={() => navigate(`/tickets/${mutation.data.id}`)}>
+                Ver ticket
+              </Button>
+              <Button variant="outline" onClick={startAnother}>
+                Abrir outro ticket
+              </Button>
+            </div>
           </div>
         ) : (
           <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
@@ -85,7 +113,11 @@ export function NewTicketPage() {
               noValidate
               className="w-full max-w-[720px] space-y-5 rounded-xl border border-slate-200 bg-white p-7"
             >
-              <FormField id="title" label="Título" error={errors.title?.message}>
+              <FormField
+                id="title"
+                label="Título"
+                error={errors.title?.message}
+              >
                 <Input
                   id="title"
                   autoFocus
@@ -99,7 +131,11 @@ export function NewTicketPage() {
                   id="categoryId"
                   label="Categoria"
                   error={errors.categoryId?.message}
-                  hint={categoriesQuery.isError ? undefined : "Escolha o tipo de problema."}
+                  hint={
+                    categoriesQuery.isError
+                      ? undefined
+                      : "Escolha o tipo de problema."
+                  }
                 >
                   <NativeSelect
                     id="categoryId"
@@ -108,7 +144,9 @@ export function NewTicketPage() {
                     {...register("categoryId")}
                   >
                     <option value="">
-                      {categoriesQuery.isPending ? "A carregar…" : "Seleccione a categoria"}
+                      {categoriesQuery.isPending
+                        ? "A carregar…"
+                        : "Seleccione a categoria"}
                     </option>
                     {categoriesQuery.data?.map((category) => (
                       <option key={category.id} value={category.id}>
@@ -131,7 +169,9 @@ export function NewTicketPage() {
                 </FormField>
 
                 <fieldset className="space-y-1.5">
-                  <legend className="text-sm leading-none font-medium">Urgência</legend>
+                  <legend className="text-sm leading-none font-medium">
+                    Urgência
+                  </legend>
                   <div className="flex flex-wrap gap-2 pt-1.5">
                     {URGENCY_VALUES.map((value) => (
                       <label key={value} className="cursor-pointer">
@@ -150,7 +190,11 @@ export function NewTicketPage() {
                 </fieldset>
               </div>
 
-              <FormField id="description" label="Descrição" error={errors.description?.message}>
+              <FormField
+                id="description"
+                label="Descrição"
+                error={errors.description?.message}
+              >
                 <Textarea
                   id="description"
                   rows={6}
@@ -160,7 +204,10 @@ export function NewTicketPage() {
               </FormField>
 
               {mutation.isError && (
-                <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+                <p
+                  className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700"
+                  role="alert"
+                >
                   {ticketErrorMessage(mutation.error)}
                 </p>
               )}
@@ -169,22 +216,32 @@ export function NewTicketPage() {
                 <Button type="button" variant="outline" onClick={() => reset()}>
                   Limpar
                 </Button>
-                <Button type="submit" disabled={mutation.isPending || categoriesQuery.isPending}>
+                <Button
+                  type="submit"
+                  disabled={mutation.isPending || categoriesQuery.isPending}
+                >
                   {mutation.isPending ? "A criar…" : "Criar ticket"}
                 </Button>
               </div>
             </form>
 
             <aside className="w-full max-w-[360px] space-y-4 rounded-xl border border-slate-200 bg-white p-6">
-              <h2 className="text-base font-bold text-slate-900">Para um atendimento mais rápido</h2>
+              <h2 className="text-base font-bold text-slate-900">
+                Para um atendimento mais rápido
+              </h2>
               {tips.map(([title, text]) => (
                 <div key={title}>
-                  <p className="text-sm font-semibold text-slate-900">{title}</p>
-                  <p className="text-[13px] leading-relaxed text-slate-500">{text}</p>
+                  <p className="text-sm font-semibold text-slate-900">
+                    {title}
+                  </p>
+                  <p className="text-[13px] leading-relaxed text-slate-500">
+                    {text}
+                  </p>
                 </div>
               ))}
               <p className="rounded-md bg-blue-50 px-3.5 py-3 text-[13px] leading-relaxed text-blue-800">
-                Depois de criar, recebe o número do ticket e é avisado de cada novidade.
+                Depois de criar, recebe o número do ticket e é avisado de cada
+                novidade.
               </p>
             </aside>
           </div>
