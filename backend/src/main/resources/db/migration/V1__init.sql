@@ -1,0 +1,2 @@
+-- Flyway baseline migration.
+-- Tables are created by the following versioned migrations (V2 onwards).
