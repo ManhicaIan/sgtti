@@ -1,12 +1,10 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { setUnauthorizedHandler } from "@/lib/api-client";
-import { getMe, login as loginRequest } from "./api";
+import { getMe, login as loginRequest, ME_KEY } from "./api";
 import { AuthContext, type AuthContextValue } from "./auth-context";
 import { clearSession, loadSession, saveSession } from "./session-storage";
 import type { LoginRequest, Me, Session } from "./types";
-
-const ME_KEY = ["me"];
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();

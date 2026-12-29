@@ -1,6 +1,8 @@
 import { api } from "@/lib/api-client";
 import type { ChangePasswordRequest, LoginRequest, LoginResponse, Me } from "./types";
 
+export const ME_KEY = ["me"];
+
 export const login = (body: LoginRequest) =>
   api.post<LoginResponse>("/api/auth/login", body).then((r) => r.data);
 
