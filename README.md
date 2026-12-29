@@ -4,7 +4,7 @@
 
 SGT-TI (*Sistema de Gestão de Tickets de Apoio Informático*) replaces phone calls to the IT department with a ticket queue. Every request gets a number, a priority and an owner, so nothing is forgotten and any free technician can take the next ticket without waiting for the boss.
 
-> **Current version: v0.1.0.** Authentication, roles and user management are done. Tickets arrive in v0.2 (see the [roadmap](#roadmap)).
+> **Current version: v0.2.0.** Authentication, roles, user management and tickets (open, list and detail) are done. Ticket handling by technicians arrives in v0.3. (see the [roadmap](#roadmap)).
 
 The user interface is in Portuguese. Code, API, commits and documentation are in English.
 
@@ -32,6 +32,14 @@ SGT-TI centralizes the registration, distribution, follow-up and resolution of s
 - **Optional email**: users without a company email can still use the system.
 - **Protected routes and a role-based menu** in the frontend, with the session kept in the browser until the token expires.
 - **Safe defaults**: BCrypt password hashes, no user is ever deleted (only deactivated), the last active administrator cannot be removed.
+
+### Added in v0.2.0
+
+- **Open a ticket** with title, description, category and urgency. Each ticket gets a number (for example `TK-0042`).
+- **My tickets**: list with search and filters by status, category and urgency.
+- **Ticket detail** with the full history of events.
+- **Access rule**: collaborators only see their own tickets, while technicians and the head of IT can open any ticket.
+- **Categories** loaded from the database, ready for the administrator to manage in a later version.
 
 ### Planned
 
@@ -68,6 +76,7 @@ sgt-ti/
 │       ├── java/com/sgtti/
 │       │   ├── auth/             Login, JWT, change password, security config
 │       │   ├── user/             Users, roles, user management, initial admin
+│       │   ├── ticket/           Categories, tickets and history
 │       │   └── common/           Shared configuration
 │       └── resources/
 │           ├── application.properties
@@ -198,6 +207,10 @@ To try the protected endpoints, call `POST /api/auth/login`, copy the `token` fr
 | `PATCH` | `/api/users/{id}/activate` | Administrator | Reactivates a user |
 | `POST` | `/api/users/{id}/reset-password` | Administrator | Generates a new temporary password |
 | `GET` | `/actuator/health` | Public | Health check |
+| `GET` | `/api/categories` | Authenticated | Lists the active categories |
+| `POST` | `/api/tickets` | Authenticated | Opens a ticket |
+| `GET` | `/api/tickets/mine` | Authenticated | Tickets opened by the current user |
+| `GET` | `/api/tickets/{id}` | Owner, technician or head of IT | Ticket detail with history |
 
 Business rules enforced by the API:
 
@@ -215,6 +228,9 @@ The schema is managed by Flyway, in `backend/src/main/resources/db/migration`. H
 | `V1__init.sql` | Baseline |
 | `V2__create_user_tb.sql` | `user_tb` |
 | `V3__add_must_change_password.sql` | `must_change_password` column |
+| `V4__create_category_tb.sql` | `category_tb`, with the initial categories |
+| `V5__create_ticket_tb.sql` | `ticket_tb` |
+| `V6__create_ticket_history_tb.sql` | `ticket_history_tb` |
 
 Rules: tables end in `_tb`, and a migration that has already run is never edited. To change the schema, add a new migration.
 
@@ -250,14 +266,14 @@ The GitHub Actions workflow runs both on every push to `develop`, `main` and `re
 | Version | Content | Status |
 |---|---|---|
 | v0.1 | Authentication, roles and user management | Done |
-| v0.2 | Open a ticket, "my tickets" and ticket detail | Next |
-| v0.3 (MVP) | Unassigned queue, pick up, assign, states, comments and solution | Planned |
+| v0.2 | Open a ticket, "my tickets" and ticket detail | Done |
+| v0.3 (MVP) | Unassigned queue, pick up, assign, states, comments and solution | Next |
 | v0.4 | In-system notifications, SLA and alerts | Planned |
 | v0.5 | Head of IT dashboard, reports and audit log | Planned |
 
 ## Documentation
 
-- Requirements specification: `ESPECIFICACAO_DE_REQUISITOS_SGT-TI.docx` (in Portuguese): functional and non-functional requirements, main flows, diagrams and schedule.
+- Requirements specification: `Especificão de Requisitos SGT-TI.docx` (in Portuguese): functional and non-functional requirements, main flows, diagrams and schedule.
 - UI prototypes: Figma file "SGT-TI - Protótipos" (login, change password, tickets, queue, dashboard and users).
 
 ## License
