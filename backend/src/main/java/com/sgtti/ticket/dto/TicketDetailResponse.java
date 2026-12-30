@@ -8,6 +8,7 @@ import com.sgtti.ticket.util.TicketCode;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 
 public record TicketDetailResponse(
         Long id,
@@ -23,9 +24,10 @@ public record TicketDetailResponse(
         Instant createdAt,
         Instant updatedAt,
         Instant closedAt,
+        Set<TicketAction> actions,
         List<HistoryEntryResponse> history) {
 
-    public static TicketDetailResponse from(Ticket ticket, List<TicketHistory> history) {
+    public static TicketDetailResponse from(Ticket ticket, List<TicketHistory> history, Set<TicketAction> actions) {
         return new TicketDetailResponse(
                 ticket.getId(),
                 TicketCode.of(ticket.getId()),
@@ -40,6 +42,7 @@ public record TicketDetailResponse(
                 ticket.getCreatedAt(),
                 ticket.getUpdatedAt(),
                 ticket.getClosedAt(),
+                actions,
                 history.stream().map(HistoryEntryResponse::from).toList());
     }
 }

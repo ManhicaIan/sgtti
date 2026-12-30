@@ -1,0 +1,2 @@
+ALTER TABLE ticket_tb
+    ADD COLUMN version BIGINT NOT NULL DEFAULT 0;
