@@ -1,6 +1,8 @@
 package com.sgtti.ticket.controller;
 
+import com.sgtti.ticket.dto.AssignTicketRequest;
 import com.sgtti.ticket.dto.CreateTicketRequest;
+import com.sgtti.ticket.dto.TechnicianResponse;
 import com.sgtti.ticket.dto.TicketDetailResponse;
 import com.sgtti.ticket.dto.TicketSummaryResponse;
 import com.sgtti.ticket.service.TicketService;
@@ -37,13 +39,45 @@ public class TicketController {
         return ticketService.create(request, jwt.getSubject());
     }
 
+    @GetMapping
+    public List<TicketSummaryResponse> all(@AuthenticationPrincipal Jwt jwt) {
+        return ticketService.listAll(jwt.getSubject());
+    }
+
     @GetMapping("/mine")
     public List<TicketSummaryResponse> mine(@AuthenticationPrincipal Jwt jwt) {
         return ticketService.listMine(jwt.getSubject());
     }
 
+    @GetMapping("/queue")
+    public List<TicketSummaryResponse> queue(@AuthenticationPrincipal Jwt jwt) {
+        return ticketService.listQueue(jwt.getSubject());
+    }
+
+    @GetMapping("/assigned")
+    public List<TicketSummaryResponse> assigned(@AuthenticationPrincipal Jwt jwt) {
+        return ticketService.listAssigned(jwt.getSubject());
+    }
+
+    @GetMapping("/technicians")
+    public List<TechnicianResponse> technicians(@AuthenticationPrincipal Jwt jwt) {
+        return ticketService.listTechnicians(jwt.getSubject());
+    }
+
     @GetMapping("/{id}")
     public TicketDetailResponse get(@PathVariable Long id, @AuthenticationPrincipal Jwt jwt) {
         return ticketService.get(id, jwt.getSubject());
+    }
+
+    @PostMapping("/{id}/assume")
+    public TicketDetailResponse assume(@PathVariable Long id, @AuthenticationPrincipal Jwt jwt) {
+        return ticketService.assume(id, jwt.getSubject());
+    }
+
+    @PostMapping("/{id}/assign")
+    public TicketDetailResponse assign(@PathVariable Long id,
+                                       @Valid @RequestBody AssignTicketRequest request,
+                                       @AuthenticationPrincipal Jwt jwt) {
+        return ticketService.assign(id, request, jwt.getSubject());
     }
 }

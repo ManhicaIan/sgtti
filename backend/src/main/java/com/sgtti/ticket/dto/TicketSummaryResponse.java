@@ -14,6 +14,7 @@ public record TicketSummaryResponse(
         String category,
         Urgency urgency,
         TicketStatus status,
+        String requester,
         String assignee,
         Instant createdAt) {
 
@@ -25,6 +26,7 @@ public record TicketSummaryResponse(
                 ticket.getCategory().getName(),
                 ticket.getUrgency(),
                 ticket.getStatus(),
+                ticket.getRequester().getName(),
                 ticket.getAssignee() != null ? ticket.getAssignee().getName() : null,
                 ticket.getCreatedAt());
     }
