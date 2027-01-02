@@ -23,7 +23,11 @@ export const menuByRole: Record<Role, MenuItem[]> = {
   TECHNICIAN: [
     { label: "Fila por atribuir", to: "/tickets/queue" },
     { label: "Os meus tickets", to: "/tickets/assigned", end: true },
+    { label: "Todos os tickets", to: "/tickets/all" },
   ],
-  IT_HEAD: [home, { label: "Fila por atribuir", to: "/tickets/queue" }],
+  IT_HEAD: [
+    { label: "Fila por atribuir", to: "/tickets/queue" },
+    { label: "Todos os tickets", to: "/tickets/all" },
+  ],
   ADMIN: [home, { label: "Utilizadores", to: "/users" }],
 };

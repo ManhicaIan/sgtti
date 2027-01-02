@@ -12,6 +12,7 @@ import { MyTicketsPage } from "@/modules/ticket/pages/MyTicketsPage";
 import { TicketDetailPage } from "@/modules/ticket/pages/TicketDetailPage";
 import { AssignedTicketsPage } from "@/modules/ticket/pages/AssignedTicketsPage";
 import { QueuePage } from "@/modules/ticket/pages/QueuePage";
+import { AllTicketsPage } from "@/modules/ticket/pages/AllTicketsPage";
 
 export const router = createBrowserRouter([
   { path: "/login", element: <LoginPage /> },
@@ -33,6 +34,7 @@ export const router = createBrowserRouter([
             children: [
               { path: "/tickets/queue", element: <QueuePage /> },
               { path: "/tickets/assigned", element: <AssignedTicketsPage /> },
+              { path: "/tickets/all", element: <AllTicketsPage /> },
             ],
           },
           {
