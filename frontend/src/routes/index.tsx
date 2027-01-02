@@ -10,6 +10,8 @@ import { ProtectedRoute } from "./ProtectedRoute";
 import { NewTicketPage } from "@/modules/ticket/pages/NewTicketPage";
 import { MyTicketsPage } from "@/modules/ticket/pages/MyTicketsPage";
 import { TicketDetailPage } from "@/modules/ticket/pages/TicketDeatilPage";
+import { AssignedTicketsPage } from "@/modules/ticket/pages/AssignedTicketsPage";
+import { QueuePage } from "@/modules/ticket/pages/QueuePage";
 
 export const router = createBrowserRouter([
   { path: "/login", element: <LoginPage /> },
@@ -24,6 +26,15 @@ export const router = createBrowserRouter([
           { path: "/tickets/new", element: <NewTicketPage /> },
           { path: "/tickets", element: <MyTicketsPage /> },
           { path: "/tickets/:id", element: <TicketDetailPage /> },
+          {
+            element: (
+              <ProtectedRoute allowedRoles={["TECHNICIAN", "IT_HEAD"]} />
+            ),
+            children: [
+              { path: "/tickets/queue", element: <QueuePage /> },
+              { path: "/tickets/assigned", element: <AssignedTicketsPage /> },
+            ],
+          },
           {
             element: <ProtectedRoute allowedRoles={["ADMIN"]} />,
             children: [{ path: "/users", element: <UsersPage /> }],
