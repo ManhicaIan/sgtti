@@ -17,4 +17,13 @@ export const newTicketSchema = z.object({
   urgency: z.enum(URGENCY_VALUES),
 });
 
+export const resolveSchema = z.object({
+  solution: z
+    .string()
+    .trim()
+    .min(1, "Descreva a solução.")
+    .max(5000, "A solução deve ter no máximo 5000 caracteres."),
+});
+
 export type NewTicketForm = z.infer<typeof newTicketSchema>;
+export type ResolveForm = z.infer<typeof resolveSchema>;

@@ -9,7 +9,7 @@ import { NotFoundPage } from "./NotFoundPage";
 import { ProtectedRoute } from "./ProtectedRoute";
 import { NewTicketPage } from "@/modules/ticket/pages/NewTicketPage";
 import { MyTicketsPage } from "@/modules/ticket/pages/MyTicketsPage";
-import { TicketDetailPage } from "@/modules/ticket/pages/TicketDeatilPage";
+import { TicketDetailPage } from "@/modules/ticket/pages/TicketDetailPage";
 import { AssignedTicketsPage } from "@/modules/ticket/pages/AssignedTicketsPage";
 import { QueuePage } from "@/modules/ticket/pages/QueuePage";
 

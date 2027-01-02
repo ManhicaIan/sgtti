@@ -1,40 +1,53 @@
 import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
-import { assumeTicket, cancelTicket, ticketKey, TICKETS_KEY, waitForRequester } from "../api";
+import { NativeSelect } from "@/components/NativeSelect";
+import { assumeTicket, cancelTicket, changeUrgency, waitForRequester } from "../api";
 import { ticketErrorMessage } from "../errors";
-import type { TicketDetail } from "../types";
+import { useApplyTicketUpdate } from "../hooks";
+import { urgencyLabels } from "../labels";
+import { URGENCY_VALUES } from "../schemas";
+import type { TicketAction, TicketDetail, Urgency } from "../types";
+import { ResolveDialog } from "./ResolveDialog";
 
-type Command = "assume" | "wait" | "cancel";
+type Command =
+  | { type: "assume" }
+  | { type: "wait" }
+  | { type: "cancel" }
+  | { type: "urgency"; urgency: Urgency };
 
 export function TicketActions({ ticket }: { ticket: TicketDetail }) {
-  const queryClient = useQueryClient();
+  const apply = useApplyTicketUpdate();
   const [confirmingCancel, setConfirmingCancel] = useState(false);
+  const [resolving, setResolving] = useState(false);
 
   const mutation = useMutation({
     mutationFn: (command: Command) => {
-      switch (command) {
+      switch (command.type) {
         case "assume":
           return assumeTicket(ticket.id);
         case "wait":
           return waitForRequester(ticket.id);
         case "cancel":
           return cancelTicket(ticket.id);
+        case "urgency":
+          return changeUrgency(ticket.id, command.urgency);
       }
     },
     onSuccess: (updated) => {
-      queryClient.setQueryData(ticketKey(updated.id), updated);
-      queryClient.invalidateQueries({
-        queryKey: TICKETS_KEY,
-        predicate: (query) => query.queryKey[1] !== updated.id,
-      });
+      apply(updated);
       setConfirmingCancel(false);
     },
   });
 
-  const can = (action: TicketDetail["actions"][number]) => ticket.actions.includes(action);
-  if (!can("ASSUME") && !can("WAIT") && !can("CANCEL")) return null;
+  const can = (action: TicketAction) => ticket.actions.includes(action);
+  const hasAny =
+    can("ASSUME") || can("WAIT") || can("RESOLVE") || can("CANCEL") || can("CHANGE_URGENCY");
+  if (!hasAny) return null;
+
+  const running = (type: Command["type"]) =>
+    mutation.isPending && mutation.variables?.type === type;
 
   return (
     <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-6">
@@ -44,9 +57,19 @@ export function TicketActions({ ticket }: { ticket: TicketDetail }) {
         <Button
           className="w-full"
           disabled={mutation.isPending}
-          onClick={() => mutation.mutate("assume")}
+          onClick={() => mutation.mutate({ type: "assume" })}
         >
-          {mutation.isPending && mutation.variables === "assume" ? "A assumir…" : "Assumir ticket"}
+          {running("assume") ? "A assumir…" : "Assumir ticket"}
+        </Button>
+      )}
+
+      {can("RESOLVE") && (
+        <Button
+          className="w-full"
+          disabled={mutation.isPending}
+          onClick={() => setResolving(true)}
+        >
+          Registar solução e resolver
         </Button>
       )}
 
@@ -55,10 +78,33 @@ export function TicketActions({ ticket }: { ticket: TicketDetail }) {
           className="w-full"
           variant="outline"
           disabled={mutation.isPending}
-          onClick={() => mutation.mutate("wait")}
+          onClick={() => mutation.mutate({ type: "wait" })}
         >
-          Pôr em espera do colaborador
+          {running("wait") ? "A guardar…" : "Pôr em espera do colaborador"}
         </Button>
+      )}
+
+      {can("CHANGE_URGENCY") && (
+        <div className="space-y-1.5 pt-1">
+          <label htmlFor="urgency" className="text-[13px] font-medium text-slate-700">
+            Urgência
+          </label>
+          <NativeSelect
+            id="urgency"
+            className="w-full"
+            value={ticket.urgency}
+            disabled={mutation.isPending}
+            onChange={(event) =>
+              mutation.mutate({ type: "urgency", urgency: event.target.value as Urgency })
+            }
+          >
+            {URGENCY_VALUES.map((value) => (
+              <option key={value} value={value}>
+                {urgencyLabels[value]}
+              </option>
+            ))}
+          </NativeSelect>
+        </div>
       )}
 
       {can("CANCEL") && (
@@ -81,6 +127,8 @@ export function TicketActions({ ticket }: { ticket: TicketDetail }) {
         </p>
       )}
 
+      {resolving && <ResolveDialog ticket={ticket} onClose={() => setResolving(false)} />}
+
       {confirmingCancel && (
         <ConfirmDialog
           title="Cancelar ticket"
@@ -89,7 +137,7 @@ export function TicketActions({ ticket }: { ticket: TicketDetail }) {
           destructive
           pending={mutation.isPending}
           error={mutation.isError ? ticketErrorMessage(mutation.error) : null}
-          onConfirm={() => mutation.mutate("cancel")}
+          onConfirm={() => mutation.mutate({ type: "cancel" })}
           onClose={() => setConfirmingCancel(false)}
         />
       )}
