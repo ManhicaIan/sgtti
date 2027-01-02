@@ -28,3 +28,16 @@ export function describeEvent(entry: HistoryEntry): string {
       return `Urgência alterada de «${urgencyText(entry.oldValue)}» para «${urgencyText(entry.newValue)}»`;
   }
 }
+
+function duration(iso: string): string {
+  const minutes = Math.max(1, Math.floor((Date.now() - new Date(iso).getTime()) / 60000));
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours} h`;
+  const days = Math.floor(hours / 24);
+  return `${days} ${days === 1 ? "dia" : "dias"}`;
+}
+
+export const elapsed = duration;
+
+export const timeAgo = (iso: string) => `há ${duration(iso)}`;

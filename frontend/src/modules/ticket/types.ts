@@ -1,3 +1,5 @@
+import type { Role } from "@/modules/auth/types";
+
 export type Urgency = "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
 
 export type TicketStatus =
@@ -14,6 +16,17 @@ export type TicketEventType =
   | "REASSIGNED"
   | "STATUS_CHANGED"
   | "URGENCY_CHANGED";
+
+export type TicketAction =
+  | "ASSUME"
+  | "ASSIGN"
+  | "COMMENT"
+  | "WAIT"
+  | "RESOLVE"
+  | "CONFIRM"
+  | "REJECT_SOLUTION"
+  | "CANCEL"
+  | "CHANGE_URGENCY";
 
 export interface Category {
   id: number;
@@ -34,8 +47,9 @@ export interface TicketSummary {
   category: string;
   urgency: Urgency;
   status: TicketStatus;
+  requester: string;
   assignee: string | null;
-  createdAt: string;
+  createdAt: string; 
 }
 
 export interface HistoryEntry {
@@ -43,6 +57,14 @@ export interface HistoryEntry {
   actor: string;
   oldValue: string | null;
   newValue: string | null;
+  createdAt: string;
+}
+
+export interface TicketComment {
+  id: number;
+  author: string;
+  authorRole: Role;
+  text: string;
   createdAt: string;
 }
 
@@ -60,5 +82,13 @@ export interface TicketDetail {
   createdAt: string;
   updatedAt: string;
   closedAt: string | null;
+  actions: TicketAction[];
+  comments: TicketComment[];
   history: HistoryEntry[];
+}
+
+export interface Technician {
+  id: number;
+  name: string;
+  openTickets: number;
 }

@@ -9,6 +9,9 @@ export function HomePage() {
   if (session.role === "COLLABORATOR") {
     return <Navigate to="/tickets" replace />;
   }
+  if (session.role === "TECHNICIAN") {
+    return <Navigate to="/tickets/queue" replace />;
+  }
 
   return (
     <>
